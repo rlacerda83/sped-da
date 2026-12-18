@@ -99,10 +99,10 @@ class DanfeRtc extends Danfe
         $isTot = $this->dom->getElementsByTagName('ISTot')->item(0);
         $y = $this->tituloBloco($x, $y, $w, 'TOTAL DO IBS / CBS / IS');
         $y = $this->linhaTotais($x, $y, $w, [
-            ['VALOR DA CBS', $this->textoNumero($ibs, 'vCBS')],
-            ['VALOR DO IBS UF', $this->textoNumero($ibs, 'vIBSUF')],
-            ['VALOR DO IBS MUNICÍPIO', $this->textoNumero($ibs, 'vIBSMun')],
-            ['VALOR DO IMPOSTO SELETIVO', $this->textoNumero($isTot, 'vIS')],
+            ['VALOR DA CBS', $this->textoTotal($ibs, 'vCBS')],
+            ['VALOR DO IBS UF', $this->textoTotal($ibs, 'vIBSUF')],
+            ['VALOR DO IBS MUNICÍPIO', $this->textoTotal($ibs, 'vIBSMun')],
+            ['VALOR DO IMPOSTO SELETIVO', $this->textoTotal($isTot, 'vIS')],
         ]);
         $mono = $this->camposMonoOpcionais();
         if (!empty($mono)) {
@@ -841,6 +841,20 @@ class DanfeRtc extends Danfe
         $texto = number_format((float) $campo->nodeValue, 4, ',', '.');
 
         return preg_replace('/(,\d\d)0{1,2}$/', '$1', $texto);
+    }
+
+    /**
+     * Total do quadro IBS / CBS / IS: grupo ou campo ausente no XML sai como 0,00, como os demais totais.
+     *
+     * @param \DOMNode|null $node
+     * @param string $tag
+     * @return string
+     */
+    protected function textoTotal($node, $tag)
+    {
+        $texto = $this->textoNumero($node, $tag);
+
+        return $texto === '' ? number_format(0, 2, ',', '.') : $texto;
     }
 
     /**
